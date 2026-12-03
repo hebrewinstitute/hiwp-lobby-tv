@@ -1,0 +1,641 @@
+{
+ "meta": {
+  "org": "Hebrew Institute of White Plains",
+  "week_label": "Parshat Vayetze",
+  "source_email": "HIWP Weekly Announcements for November 19 2026",
+  "always": [
+   {
+    "label": "Candle Lighting",
+    "value": "Fri 4:16 pm"
+   },
+   {
+    "label": "Latest Shma",
+    "value": "Sat 9:14 am"
+   },
+   {
+    "label": "Havdalah",
+    "value": "Sat 5:16 pm"
+   }
+  ],
+  "timing": {
+   "base_seconds": 4.8,
+   "seconds_per_word": 0.32,
+   "min_seconds": 8,
+   "max_seconds": 32
+  },
+  "logo": "https://files.constantcontact.com/316f3b7d301/d8d8bd7d-3e14-4e82-8afa-d896ac693941.png?rdr=true"
+ },
+ "slides": [
+  {
+   "id": "shabbat-schedule",
+   "kicker": "Friday, Nov 20 – Shabbat, Nov 21",
+   "title": "Shabbat Schedule · Parshat Vayetze",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Friday",
+     "rows": [
+      {
+       "time": "6:25 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "4:16 pm",
+       "label": "Candle lighting & services",
+       "highlight": true
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Youth Groups & Tot Shabbat",
+     "rows": [
+      {
+       "time": "9:00 am",
+       "label": "Babysitting",
+       "note": "ages 3 & under"
+      },
+      {
+       "time": "10:00 am",
+       "label": "Groups",
+       "note": "age 4 – 6th grade"
+      },
+      {
+       "time": "10:45 am",
+       "label": "Tot Shabbat",
+       "note": "babysitting room"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Shabbat",
+     "rows": [
+      {
+       "time": "8:30 am",
+       "label": "Pre-tefillah meditation"
+      },
+      {
+       "time": "9:00 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "9:00 am",
+       "label": "Women's Tefillah",
+       "note": "Hurvitz Beit Midrash"
+      },
+      {
+       "time": "9:14 am",
+       "label": "Latest Shma"
+      },
+      {
+       "time": "9:30 am",
+       "label": "Teen Minyan",
+       "note": "office suite"
+      },
+      {
+       "time": "4:10 pm",
+       "label": "Minchah"
+      },
+      {
+       "time": "5:16 pm",
+       "label": "Havdalah",
+       "highlight": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekday-schedule",
+   "kicker": "Sunday, Nov 22 – Friday, Nov 27",
+   "title": "Weekday Minyanim",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Sunday",
+     "rows": [
+      {
+       "time": "7:45 am",
+       "label": "Gemara shiur"
+      },
+      {
+       "time": "8:30 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "4:20 pm",
+       "label": "Minchah / Maariv"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Minchah / Maariv",
+     "rows": [
+      {
+       "time": "4:20 pm",
+       "label": "Monday – Thursday"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Shacharit",
+     "rows": [
+      {
+       "time": "6:15 am",
+       "label": "Monday"
+      },
+      {
+       "time": "6:25 am",
+       "label": "Tuesday & Wednesday"
+      },
+      {
+       "time": "8:30 am",
+       "label": "Thursday",
+       "note": "Thanksgiving",
+       "highlight": true
+      },
+      {
+       "time": "7:30 am",
+       "label": "Friday",
+       "note": "after Thanksgiving",
+       "highlight": true
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Earliest Tallit & Tefillin",
+     "rows": [
+      {
+       "time": "5:58 am",
+       "label": "Monday"
+      },
+      {
+       "time": "6:02 am",
+       "label": "Friday"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torah-classes",
+   "title": "Torah Classes",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Chumash",
+     "rows": [
+      {
+       "time": "Mon 7:00 pm",
+       "label": "Torah with the Rabbi",
+       "note": "virtual"
+      },
+      {
+       "time": "Mon 8:00 pm",
+       "label": "Limud with the Rabbi",
+       "note": "Rabbi's home"
+      },
+      {
+       "time": "Thu 11:15 am",
+       "label": "Golden Age Torah",
+       "note": "virtual & in person"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Gemara",
+     "rows": [
+      {
+       "time": "Wed 8:00 am",
+       "label": "Virtual"
+      },
+      {
+       "time": "Sun 7:45 am",
+       "label": "Hurvitz Beit Midrash",
+       "note": "also Thanksgiving morning"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Halachah",
+     "rows": [
+      {
+       "time": "Mon 8:50 pm",
+       "label": "Topics related to Erev Shabbat",
+       "note": "Rabbi's home & virtual"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "New: Halachah Chaburah",
+     "text": "A learning group studying halachic topics from the early sources to practical application. Contact Jeremy Rosenblum to join."
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "Kol Ami Learning Group",
+     "text": "Weekly Torah learning led by Rabbanit Atara and Rabbi Libby Fisher."
+    }
+   ]
+  },
+  {
+   "id": "motzei-shabbat",
+   "kicker": "Motzei Shabbat, Nov 21 · Social Hall",
+   "title": "Musical Havdala & Parent-Child Learning",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "6:00 pm",
+       "label": "Musical Havdala"
+      },
+      {
+       "time": "6:15 – 7:15 pm",
+       "label": "Parent-Child Learning",
+       "note": "pizza & prizes"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "Special craft activity for tots during PCL",
+      "Learning materials provided for grades 1–6"
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/cc68491d-4ebf-48b5-ab05-2dc5ab697348.png?rdr=true",
+    "alt": "Musical Havdala flyer"
+   }
+  },
+  {
+   "id": "teen-chessed",
+   "kicker": "Sunday, Nov 22 · 10:00 – 11:30 am",
+   "title": "Chessed in Action!",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A morning of giving, organized by the new HIWP Teen Chessed Group."
+    },
+    {
+     "type": "event",
+     "title": "Teens: Join the HIWP Teen Chessed Group",
+     "text": [
+      "Open to all teens who want to make a difference through acts of chessed.",
+      "Coming up: a Chanukah party with Yachad, a Breakfast Run, and Kiddush to Go.",
+      "To get involved, speak with Rabbanit Atara."
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/62e838c2-dd1e-4796-a3e5-7a7d01bccf3d.jpg?rdr=true",
+    "alt": "Chessed in Action flyer"
+   }
+  },
+  {
+   "id": "thanksgiving",
+   "kicker": "Thanksgiving · Thursday, Nov 26 · 9:15 am",
+   "title": "Giving Thanks to Our Local Firefighters",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Join HIWP Youth after Shacharit to write cards and prepare treats for our local firefighters. A light breakfast will be served. All are welcome!"
+    },
+    {
+     "type": "event",
+     "when": "About 10:00 am",
+     "title": "Walk to Fire Station 1",
+     "where": "225 Mamaroneck Ave",
+     "text": "Meet us there, or walk over with the group from HIWP."
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/7eab875a-e554-4c66-b086-cc69732ea337.png?rdr=true",
+    "alt": "Giving Thanks to Our Local Firefighters flyer"
+   }
+  },
+  {
+   "id": "met-tour",
+   "kicker": "Sunday, Nov 29",
+   "title": "(Pre) Hanukkah at the Met",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A Hanukkah-themed tour of the Metropolitan Museum of Art, “The Surprising World of the Greeks and then Jews,” led by Eitan Kastner, co-chair of the Frisch history department."
+    },
+    {
+     "type": "schedule",
+     "heading": "Tickets",
+     "rows": [
+      {
+       "time": "$28",
+       "label": "Adults"
+      },
+      {
+       "time": "$20",
+       "label": "Seniors"
+      },
+      {
+       "time": "$12",
+       "label": "Students"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": [
+      "Limited to 30 people. Reserve your spot with Sara Labaton.",
+      "Sponsored by Sara Labaton and Gavy Posner in memory of Sara's father, Rabbi Ezra Labaton z\"l."
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/d9ea27c1-10f6-4241-b059-54a7b1db5abc.jpg?rdr=true",
+    "alt": "The Metropolitan Museum of Art"
+   }
+  },
+  {
+   "id": "womens-hallel",
+   "kicker": "Chanukah Morning · Sunday, Dec 6",
+   "title": "Women's Musical Hallel & Brunch",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/2b209a36-aaf4-40e2-b790-c49699b4ad4f.png?rdr=true",
+    "alt": "Women's Musical Hallel flyer"
+   },
+   "blocks": [
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "9:00 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "9:30 am",
+       "label": "Women's Musical Hallel"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Brunch follows tefillah. Children's programming starts at 10:00 am."
+    }
+   ]
+  },
+  {
+   "id": "chanukah-palooza",
+   "kicker": "Sunday, Dec 6 · 10:00 am – 12:00 pm · Social Hall",
+   "title": "HIWP Youth Chanukah Palooza!",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/442af0a9-814b-4e34-b848-d1b29248dd4a.png?rdr=true",
+    "alt": "Chanukah Palooza flyer"
+   },
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      "Games, crafts, prizes and music",
+      "Tots zone"
+     ]
+    },
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "10:45 am",
+       "label": "Bubble show",
+       "note": "Charlie & The Bubble Factory"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Free for all · All ages welcome"
+    }
+   ]
+  },
+  {
+   "id": "yachad-chagigah",
+   "kicker": "Tuesday, Dec 8 · 6:30 pm",
+   "title": "Chanukah Chagigah with Yachad",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/f1891857-04fe-45ba-a118-dc2f29b28ee4.jpg?rdr=true",
+    "alt": "Chanukah Chagigah flyer"
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A Chanukah party for middle schoolers and teens, with pizza, donuts and games."
+    },
+    {
+     "type": "text",
+     "text": [
+      "$15 per person",
+      "Questions: Shaina Gross, (212) 613-8397"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scholar-shabbat",
+   "kicker": "Shabbat Zot Chanukah · December 11–12",
+   "title": "Guest Scholar: Rabbi Nehemia Polen, Ph.D.",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "list",
+     "heading": "A Shabbat of Chassidic Thought",
+     "items": [
+      "Friday night tisch",
+      "Shabbat morning drashah",
+      "Post-kiddush learning on the Esh Kodesh",
+      "Seudah Shlishit reflections",
+      "Teen melave malka"
+     ]
+    },
+    {
+     "type": "text",
+     "heading": "About Rabbi Polen",
+     "text": "Professor at Hebrew College in Boston, a leading expert in Chassidism, and author of “The Holy Fire.”"
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/84a669c3-1f56-4412-9ce4-e828da6671cd.jpg?rdr=true",
+    "alt": "Rabbi Nehemia Polen"
+   }
+  },
+  {
+   "id": "comedy-night",
+   "kicker": "Saturday Night, Dec 12 · Social Hall",
+   "title": "A Night of Comedy with Eli Lebowicz",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/048b3c8e-e089-45d8-ae57-5d279785bf0d.png?rdr=true",
+    "alt": "Comedy night flyer"
+   },
+   "blocks": [
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "8:00 pm",
+       "label": "Doors open"
+      },
+      {
+       "time": "8:30 pm",
+       "label": "Show begins"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": [
+      "A Hanukkah after-party, open to the greater Westchester Jewish community.",
+      "$36 per person, includes light bites & drinks. Seats are limited; RSVP required."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "member-news",
+   "title": "Member News",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "text",
+     "col": 1,
+     "heading": "Bruchim Habaim",
+     "text": "Welcome, visitors Jason Liberman & Haley Zylberberg and their two young children!"
+    },
+    {
+     "type": "text",
+     "col": 1,
+     "heading": "Welcome to the Community",
+     "text": "Lee Bednarsh and her family, Elias, Charlotte and Ryan, who moved to White Plains this week."
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "Mazal Tov",
+     "text": "To Sandi & Robin Schwartz on the upcoming bar mitzvah of their grandson Nathan, and to proud parents Lisa & Michael Shapiro."
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "Refuah Shelemah",
+     "text": "Jonathan Goodblatt · Yonatan Baruch ben Dvora Rivka"
+    }
+   ]
+  },
+  {
+   "id": "meet-members",
+   "kicker": "Meet Our Members",
+   "title": "The Stein / Talesnick Family",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": [
+      "Michael Stein manages business analytics for a beauty and skincare company. Judith Talesnick is an educational leadership consultant for Jewish day schools.",
+      "They moved to White Plains in 2015.",
+      "Favorite Thanksgiving food: homemade bagels! With a Canadian in the house and many vegetarians and vegans in the family, they celebrate with a Thanksgiving brunch and invite non-Americans to join."
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/61289226-6f9e-47e0-8f36-350205df6eba.jpg?rdr=true",
+    "alt": "Michael Stein and Judith Talesnick"
+   }
+  },
+  {
+   "id": "thrift-support",
+   "title": "Thrift Shop & Supporting HIWP",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "text",
+     "col": 1,
+     "heading": "Thrift Shop",
+     "text": "Holiday gifts and surprises at budget-friendly prices."
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "rows": [
+      {
+       "time": "Sun",
+       "label": "12:00 – 2:00 pm"
+      },
+      {
+       "time": "Tue – Thu",
+       "label": "10:00 am – 2:00 pm"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "col": 2,
+     "heading": "Support HIWP",
+     "items": [
+      "Donations in honor or memory of loved ones",
+      "Kiddush and class sponsorships",
+      "Stock transfers"
+     ]
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "text": "Contact the office: 914-948-3095"
+    }
+   ]
+  },
+  {
+   "id": "sponsor",
+   "kicker": "Business Sponsor of the Week",
+   "title": "Thank You, Rose Cleaners!",
+   "columns": 1,
+   "seconds": 12,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/de061314-aebc-4181-919e-2bc07ad2b6fe.jpg?rdr=true",
+    "alt": "Rose Cleaners ad",
+    "layout": "full"
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "We are grateful for the support of our HIWP business sponsors. Please patronize them!"
+    }
+   ]
+  }
+ ]
+}

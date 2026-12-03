@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">  <!-- keep member news out of search engines -->
+<title>HIWP Lobby Announcements</title>
+<style>
+  /* All sizes are in vh/vw so the page scales to any 16:9 TV, whatever the
+     browser's internal resolution. Safe margins allow for TV overscan. */
+  :root {
+    --bg: #0f1d33;
+    --bg2: #16294a;
+    --panel: rgba(255,255,255,0.06);
+    --ink: #f4f1ea;
+    --muted: #b9c2d3;
+    --gold: #e6b85c;
+    --gold-soft: rgba(230,184,92,0.16);
+    --line: rgba(255,255,255,0.14);
+    --fs: 1;               /* per-slide auto-fit scale, set by script */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  body {
+    color: var(--ink);
+    font-family: "Roboto", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: radial-gradient(ellipse at 20% 0%, var(--bg2) 0%, var(--bg) 60%);
+    cursor: none;           /* no pointer on the TV; shown again while the preview controls are visible */
+  }
+  body.ctl-on { cursor: default; }
+  .frame {
+    position: absolute; inset: 0;
+    padding: 3.5vh 4.5vw 3vh;
+    display: flex; flex-direction: column;
+  }
+
+  /* ---------- header ---------- */
+  .top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 1.6vh; border-bottom: 0.25vh solid var(--line);
+  }
+  .org { font-size: 2.6vh; letter-spacing: 0.35vh; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+  .org b { color: var(--gold); font-weight: 700; }
+  .clock { font-size: 2.8vh; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .clock b { color: var(--ink); font-weight: 600; margin-left: 1.2vw; }
+
+  /* ---------- slide area ---------- */
+  .stage { position: relative; flex: 1; min-height: 0; margin: 2.2vh 0 2vh; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0; transition: opacity 0.9s ease;
+    font-size: calc(4vh * var(--fs));
+  }
+  .slide.on { opacity: 1; }
+  /* Kicker and title follow --fs when shrinking, but grow at most 10%:
+     their size is set from the 4vh base rather than the slide's em. */
+  .kicker {
+    font-size: calc(4vh * 0.78 * min(var(--fs), 1.1)); color: var(--gold); font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.35em;
+  }
+  h1 { font-size: calc(4vh * 2.05 * min(var(--fs), 1.1)); line-height: 1.08; font-weight: 700; margin-bottom: 0.55em; }
+  .body { flex: 1; min-height: 0; display: grid; gap: 0 3.2vw; align-content: start; }
+  .body.cols-2 { grid-template-columns: 1fr 1fr; }
+  .body.cols-1 { grid-template-columns: 1fr; max-width: 82vw; }
+  .col { display: flex; flex-direction: column; gap: 0.7em; min-width: 0; }
+
+  .block-h {
+    font-size: 0.82em; font-weight: 700; color: var(--gold);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding-bottom: 0.25em; margin-bottom: 0.3em; border-bottom: 0.2vh solid var(--line);
+  }
+  /* schedule rows */
+  .sched { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.1em; row-gap: 0.28em; line-height: 1.22; }
+  .sched .t { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .sched .l .n { color: var(--muted); font-size: 0.82em; }
+  .sched .hl { color: var(--gold); }
+  .sched .row-hl { background: var(--gold-soft); border-radius: 0.3em; }
+
+  /* event card */
+  .event { background: var(--panel); border-left: 0.5vh solid var(--gold); border-radius: 0.35em; padding: 0.55em 0.8em 0.6em; }
+  .event .when { font-size: 0.8em; color: var(--gold); font-weight: 700; letter-spacing: 0.03em; }
+  .event .title { font-size: 1.15em; font-weight: 700; line-height: 1.15; margin: 0.1em 0 0.25em; }
+  .event .where { color: var(--muted); font-size: 0.85em; margin-bottom: 0.2em; }
+  .event p, .text p { line-height: 1.3; }
+  .event p + p, .text p + p { margin-top: 0.3em; }
+  .event .cost { margin-top: 0.3em; font-weight: 600; }
+
+  .text p { line-height: 1.32; }
+  .list ul { list-style: none; }
+  .list li { position: relative; padding-left: 1em; line-height: 1.28; margin-bottom: 0.3em; }
+  .list li::before { content: ""; position: absolute; left: 0.1em; top: 0.5em; width: 0.38em; height: 0.38em; background: var(--gold); border-radius: 50%; }
+  .muted { color: var(--muted); }
+
+  /* ---------- persistent footer bar ---------- */
+  .bar {
+    display: flex; align-items: stretch; gap: 1.2vw;
+    background: var(--gold); color: #1b1606; border-radius: 1vh;
+    padding: 1.3vh 1.6vw; font-size: 3vh;
+  }
+  .bar .item { display: flex; align-items: baseline; gap: 0.6vw; white-space: nowrap; }
+  .bar .item + .item { border-left: 0.25vh solid rgba(0,0,0,0.25); padding-left: 1.2vw; }
+  .bar .k { font-size: 0.78em; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; opacity: 0.8; }
+  .bar .v { font-weight: 800; }
+  .bar .spacer { flex: 1; }
+  .bar .pager { white-space: nowrap; }
+  /* "Up next" sits under the gold bar, at the end of the progress line */
+  .foot { display: flex; align-items: center; gap: 1.4vw; margin-top: 1vh; }
+  .foot .progress { flex: 1; margin-top: 0; }
+  .upnext { display: flex; align-items: baseline; gap: 0.8vw; min-width: 0; max-width: 62vw; font-size: 2.5vh; }
+  .upnext .k { flex: none; color: var(--gold); font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85em; }
+  .upnext .v { color: var(--ink); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .top .org { min-width: 0; }
+  .clock { white-space: nowrap; }
+  .bar .pager { font-size: 0.8em; font-weight: 700; opacity: 0.75; align-self: center; font-variant-numeric: tabular-nums; }
+  /* ---------- logo ---------- */
+  .org { display: flex; align-items: center; gap: 1.2vw; }
+  .logo { background: #fff; border-radius: 0.8vh; padding: 0.5vh 0.8vw; display: flex; }
+  .logo img { height: 5.2vh; width: auto; display: block; }
+
+  /* ---------- slides with a graphic ---------- */
+  .slide.has-img { flex-direction: row; gap: 3vw; }
+  .slide .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .slide:not(.has-img) .main { display: contents; }
+  .media { flex: 0 0 auto; height: 100%; max-width: 36%; display: flex; align-items: center; justify-content: flex-end; }
+  .media img {
+    display: block; height: 100%; width: auto; max-width: 100%; object-fit: contain;
+    border-radius: 1.2vh; box-shadow: 0 1.2vh 3vh rgba(0,0,0,0.45);
+  }
+  .has-img .body.cols-1 { max-width: none; }
+  /* "layout": "full" - a graphic that is the content (e.g. a sponsor ad): title on top, graphic fills the rest */
+  .slide.img-full { flex-direction: column; gap: 0; }
+  .img-full .main { flex: 0 0 auto; }
+  .img-full .body { flex: 0 0 auto; }
+  .img-full .media { flex: 1; min-height: 0; height: auto; max-width: none; justify-content: center; padding-top: 1vh; }
+
+  /* ---------- preview controls (never appear on the TV: they show only after a
+     mouse move, tap or click, and hide again after 4 s idle) ---------- */
+  .ctl {
+    position: absolute; top: 2vh; left: 50%; transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+    background: rgba(8,14,28,0.92); border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5); font: 600 15px/1 "Roboto", "Segoe UI", Arial, sans-serif;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s; z-index: 10; white-space: nowrap;
+  }
+  body.ctl-on .ctl { opacity: 1; pointer-events: auto; }
+  .ctl button {
+    font: inherit; color: var(--ink); background: rgba(255,255,255,0.08); border: 1px solid var(--line);
+    border-radius: 9px; min-width: 44px; height: 44px; padding: 0 12px; cursor: pointer;
+  }
+  .ctl button:hover { background: rgba(255,255,255,0.16); }
+  .ctl button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .ctl .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 4px; }
+  .ctl .lbl { color: var(--muted); min-width: 120px; text-align: center; font-variant-numeric: tabular-nums; }
+  .ctl .lbl b { color: var(--gold); }
+
+  .progress { height: 0.6vh; margin-top: 1vh; background: var(--line); border-radius: 1vh; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--gold); }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="top">
+    <div class="org" id="org"></div>
+    <div class="clock" id="clock"></div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="bar" id="bar"></div>
+  <div class="foot"><div class="progress"><i id="prog"></i></div><div class="upnext" id="upnext"></div></div>
+</div>
+<div class="ctl" id="ctl" aria-label="Preview controls">
+  <button id="b-prev" title="Previous slide (Left arrow)">&#9664; Prev</button>
+  <button id="b-play" title="Pause / play (Space)">&#10073;&#10073;</button>
+  <button id="b-next" title="Next slide (Right arrow)">Next &#9654;</button>
+  <span class="sep"></span>
+  <button id="b-slow" title="Slower (-)">&minus; Slower</button>
+  <span class="lbl" id="speed"></span>
+  <button id="b-fast" title="Faster (+)">Faster +</button>
+</div>
+
+<!-- Weekly content. Generated by build.py from slides.json - do not hand-edit here. -->
+<script id="data" type="application/json">{
+ "meta": {
+  "org": "Hebrew Institute of White Plains",
+  "week_label": "Parshat Vayetze",
+  "source_email": "HIWP Weekly Announcements for November 19 2026",
+  "always": [
+   {
+    "label": "Candle Lighting",
+    "value": "Fri 4:16 pm"
+   },
+   {
+    "label": "Latest Shma",
+    "value": "Sat 9:14 am"
+   },
+   {
+    "label": "Havdalah",
+    "value": "Sat 5:16 pm"
+   }
+  ],
+  "timing": {
+   "base_seconds": 4.8,
+   "seconds_per_word": 0.32,
+   "min_seconds": 8,
+   "max_seconds": 32
+  },
+  "logo": "https://files.constantcontact.com/316f3b7d301/d8d8bd7d-3e14-4e82-8afa-d896ac693941.png?rdr=true"
+ },
+ "slides": [
+  {
+   "id": "shabbat-schedule",
+   "kicker": "Friday, Nov 20 – Shabbat, Nov 21",
+   "title": "Shabbat Schedule · Parshat Vayetze",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Friday",
+     "rows": [
+      {
+       "time": "6:25 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "4:16 pm",
+       "label": "Candle lighting & services",
+       "highlight": true
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Youth Groups & Tot Shabbat",
+     "rows": [
+      {
+       "time": "9:00 am",
+       "label": "Babysitting",
+       "note": "ages 3 & under"
+      },
+      {
+       "time": "10:00 am",
+       "label": "Groups",
+       "note": "age 4 – 6th grade"
+      },
+      {
+       "time": "10:45 am",
+       "label": "Tot Shabbat",
+       "note": "babysitting room"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Shabbat",
+     "rows": [
+      {
+       "time": "8:30 am",
+       "label": "Pre-tefillah meditation"
+      },
+      {
+       "time": "9:00 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "9:00 am",
+       "label": "Women's Tefillah",
+       "note": "Hurvitz Beit Midrash"
+      },
+      {
+       "time": "9:14 am",
+       "label": "Latest Shma"
+      },
+      {
+       "time": "9:30 am",
+       "label": "Teen Minyan",
+       "note": "office suite"
+      },
+      {
+       "time": "4:10 pm",
+       "label": "Minchah"
+      },
+      {
+       "time": "5:16 pm",
+       "label": "Havdalah",
+       "highlight": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "weekday-schedule",
+   "kicker": "Sunday, Nov 22 – Friday, Nov 27",
+   "title": "Weekday Minyanim",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Sunday",
+     "rows": [
+      {
+       "time": "7:45 am",
+       "label": "Gemara shiur"
+      },
+      {
+       "time": "8:30 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "4:20 pm",
+       "label": "Minchah / Maariv"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Minchah / Maariv",
+     "rows": [
+      {
+       "time": "4:20 pm",
+       "label": "Monday – Thursday"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Shacharit",
+     "rows": [
+      {
+       "time": "6:15 am",
+       "label": "Monday"
+      },
+      {
+       "time": "6:25 am",
+       "label": "Tuesday & Wednesday"
+      },
+      {
+       "time": "8:30 am",
+       "label": "Thursday",
+       "note": "Thanksgiving",
+       "highlight": true
+      },
+      {
+       "time": "7:30 am",
+       "label": "Friday",
+       "note": "after Thanksgiving",
+       "highlight": true
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Earliest Tallit & Tefillin",
+     "rows": [
+      {
+       "time": "5:58 am",
+       "label": "Monday"
+      },
+      {
+       "time": "6:02 am",
+       "label": "Friday"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "torah-classes",
+   "title": "Torah Classes",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Chumash",
+     "rows": [
+      {
+       "time": "Mon 7:00 pm",
+       "label": "Torah with the Rabbi",
+       "note": "virtual"
+      },
+      {
+       "time": "Mon 8:00 pm",
+       "label": "Limud with the Rabbi",
+       "note": "Rabbi's home"
+      },
+      {
+       "time": "Thu 11:15 am",
+       "label": "Golden Age Torah",
+       "note": "virtual & in person"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "heading": "Gemara",
+     "rows": [
+      {
+       "time": "Wed 8:00 am",
+       "label": "Virtual"
+      },
+      {
+       "time": "Sun 7:45 am",
+       "label": "Hurvitz Beit Midrash",
+       "note": "also Thanksgiving morning"
+      }
+     ]
+    },
+    {
+     "type": "schedule",
+     "col": 2,
+     "heading": "Halachah",
+     "rows": [
+      {
+       "time": "Mon 8:50 pm",
+       "label": "Topics related to Erev Shabbat",
+       "note": "Rabbi's home & virtual"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "New: Halachah Chaburah",
+     "text": "A learning group studying halachic topics from the early sources to practical application. Contact Jeremy Rosenblum to join."
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "Kol Ami Learning Group",
+     "text": "Weekly Torah learning led by Rabbanit Atara and Rabbi Libby Fisher."
+    }
+   ]
+  },
+  {
+   "id": "motzei-shabbat",
+   "kicker": "Motzei Shabbat, Nov 21 · Social Hall",
+   "title": "Musical Havdala & Parent-Child Learning",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "6:00 pm",
+       "label": "Musical Havdala"
+      },
+      {
+       "time": "6:15 – 7:15 pm",
+       "label": "Parent-Child Learning",
+       "note": "pizza & prizes"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "items": [
+      "Special craft activity for tots during PCL",
+      "Learning materials provided for grades 1–6"
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/cc68491d-4ebf-48b5-ab05-2dc5ab697348.png?rdr=true",
+    "alt": "Musical Havdala flyer"
+   }
+  },
+  {
+   "id": "teen-chessed",
+   "kicker": "Sunday, Nov 22 · 10:00 – 11:30 am",
+   "title": "Chessed in Action!",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A morning of giving, organized by the new HIWP Teen Chessed Group."
+    },
+    {
+     "type": "event",
+     "title": "Teens: Join the HIWP Teen Chessed Group",
+     "text": [
+      "Open to all teens who want to make a difference through acts of chessed.",
+      "Coming up: a Chanukah party with Yachad, a Breakfast Run, and Kiddush to Go.",
+      "To get involved, speak with Rabbanit Atara."
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/62e838c2-dd1e-4796-a3e5-7a7d01bccf3d.jpg?rdr=true",
+    "alt": "Chessed in Action flyer"
+   }
+  },
+  {
+   "id": "thanksgiving",
+   "kicker": "Thanksgiving · Thursday, Nov 26 · 9:15 am",
+   "title": "Giving Thanks to Our Local Firefighters",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": "Join HIWP Youth after Shacharit to write cards and prepare treats for our local firefighters. A light breakfast will be served. All are welcome!"
+    },
+    {
+     "type": "event",
+     "when": "About 10:00 am",
+     "title": "Walk to Fire Station 1",
+     "where": "225 Mamaroneck Ave",
+     "text": "Meet us there, or walk over with the group from HIWP."
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/7eab875a-e554-4c66-b086-cc69732ea337.png?rdr=true",
+    "alt": "Giving Thanks to Our Local Firefighters flyer"
+   }
+  },
+  {
+   "id": "met-tour",
+   "kicker": "Sunday, Nov 29",
+   "title": "(Pre) Hanukkah at the Met",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A Hanukkah-themed tour of the Metropolitan Museum of Art, “The Surprising World of the Greeks and then Jews,” led by Eitan Kastner, co-chair of the Frisch history department."
+    },
+    {
+     "type": "schedule",
+     "heading": "Tickets",
+     "rows": [
+      {
+       "time": "$28",
+       "label": "Adults"
+      },
+      {
+       "time": "$20",
+       "label": "Seniors"
+      },
+      {
+       "time": "$12",
+       "label": "Students"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": [
+      "Limited to 30 people. Reserve your spot with Sara Labaton.",
+      "Sponsored by Sara Labaton and Gavy Posner in memory of Sara's father, Rabbi Ezra Labaton z\"l."
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/d9ea27c1-10f6-4241-b059-54a7b1db5abc.jpg?rdr=true",
+    "alt": "The Metropolitan Museum of Art"
+   }
+  },
+  {
+   "id": "womens-hallel",
+   "kicker": "Chanukah Morning · Sunday, Dec 6",
+   "title": "Women's Musical Hallel & Brunch",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/2b209a36-aaf4-40e2-b790-c49699b4ad4f.png?rdr=true",
+    "alt": "Women's Musical Hallel flyer"
+   },
+   "blocks": [
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "9:00 am",
+       "label": "Shacharit"
+      },
+      {
+       "time": "9:30 am",
+       "label": "Women's Musical Hallel"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Brunch follows tefillah. Children's programming starts at 10:00 am."
+    }
+   ]
+  },
+  {
+   "id": "chanukah-palooza",
+   "kicker": "Sunday, Dec 6 · 10:00 am – 12:00 pm · Social Hall",
+   "title": "HIWP Youth Chanukah Palooza!",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/442af0a9-814b-4e34-b848-d1b29248dd4a.png?rdr=true",
+    "alt": "Chanukah Palooza flyer"
+   },
+   "blocks": [
+    {
+     "type": "list",
+     "items": [
+      "Games, crafts, prizes and music",
+      "Tots zone"
+     ]
+    },
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "10:45 am",
+       "label": "Bubble show",
+       "note": "Charlie & The Bubble Factory"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "Free for all · All ages welcome"
+    }
+   ]
+  },
+  {
+   "id": "yachad-chagigah",
+   "kicker": "Tuesday, Dec 8 · 6:30 pm",
+   "title": "Chanukah Chagigah with Yachad",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/f1891857-04fe-45ba-a118-dc2f29b28ee4.jpg?rdr=true",
+    "alt": "Chanukah Chagigah flyer"
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "A Chanukah party for middle schoolers and teens, with pizza, donuts and games."
+    },
+    {
+     "type": "text",
+     "text": [
+      "$15 per person",
+      "Questions: Shaina Gross, (212) 613-8397"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "scholar-shabbat",
+   "kicker": "Shabbat Zot Chanukah · December 11–12",
+   "title": "Guest Scholar: Rabbi Nehemia Polen, Ph.D.",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "list",
+     "heading": "A Shabbat of Chassidic Thought",
+     "items": [
+      "Friday night tisch",
+      "Shabbat morning drashah",
+      "Post-kiddush learning on the Esh Kodesh",
+      "Seudah Shlishit reflections",
+      "Teen melave malka"
+     ]
+    },
+    {
+     "type": "text",
+     "heading": "About Rabbi Polen",
+     "text": "Professor at Hebrew College in Boston, a leading expert in Chassidism, and author of “The Holy Fire.”"
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/84a669c3-1f56-4412-9ce4-e828da6671cd.jpg?rdr=true",
+    "alt": "Rabbi Nehemia Polen"
+   }
+  },
+  {
+   "id": "comedy-night",
+   "kicker": "Saturday Night, Dec 12 · Social Hall",
+   "title": "A Night of Comedy with Eli Lebowicz",
+   "columns": 1,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/048b3c8e-e089-45d8-ae57-5d279785bf0d.png?rdr=true",
+    "alt": "Comedy night flyer"
+   },
+   "blocks": [
+    {
+     "type": "schedule",
+     "rows": [
+      {
+       "time": "8:00 pm",
+       "label": "Doors open"
+      },
+      {
+       "time": "8:30 pm",
+       "label": "Show begins"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": [
+      "A Hanukkah after-party, open to the greater Westchester Jewish community.",
+      "$36 per person, includes light bites & drinks. Seats are limited; RSVP required."
+     ]
+    }
+   ]
+  },
+  {
+   "id": "member-news",
+   "title": "Member News",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "text",
+     "col": 1,
+     "heading": "Bruchim Habaim",
+     "text": "Welcome, visitors Jason Liberman & Haley Zylberberg and their two young children!"
+    },
+    {
+     "type": "text",
+     "col": 1,
+     "heading": "Welcome to the Community",
+     "text": "Lee Bednarsh and her family, Elias, Charlotte and Ryan, who moved to White Plains this week."
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "Mazal Tov",
+     "text": "To Sandi & Robin Schwartz on the upcoming bar mitzvah of their grandson Nathan, and to proud parents Lisa & Michael Shapiro."
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "heading": "Refuah Shelemah",
+     "text": "Jonathan Goodblatt · Yonatan Baruch ben Dvora Rivka"
+    }
+   ]
+  },
+  {
+   "id": "meet-members",
+   "kicker": "Meet Our Members",
+   "title": "The Stein / Talesnick Family",
+   "columns": 1,
+   "blocks": [
+    {
+     "type": "text",
+     "text": [
+      "Michael Stein manages business analytics for a beauty and skincare company. Judith Talesnick is an educational leadership consultant for Jewish day schools.",
+      "They moved to White Plains in 2015.",
+      "Favorite Thanksgiving food: homemade bagels! With a Canadian in the house and many vegetarians and vegans in the family, they celebrate with a Thanksgiving brunch and invite non-Americans to join."
+     ]
+    }
+   ],
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/61289226-6f9e-47e0-8f36-350205df6eba.jpg?rdr=true",
+    "alt": "Michael Stein and Judith Talesnick"
+   }
+  },
+  {
+   "id": "thrift-support",
+   "title": "Thrift Shop & Supporting HIWP",
+   "columns": 2,
+   "blocks": [
+    {
+     "type": "text",
+     "col": 1,
+     "heading": "Thrift Shop",
+     "text": "Holiday gifts and surprises at budget-friendly prices."
+    },
+    {
+     "type": "schedule",
+     "col": 1,
+     "rows": [
+      {
+       "time": "Sun",
+       "label": "12:00 – 2:00 pm"
+      },
+      {
+       "time": "Tue – Thu",
+       "label": "10:00 am – 2:00 pm"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "col": 2,
+     "heading": "Support HIWP",
+     "items": [
+      "Donations in honor or memory of loved ones",
+      "Kiddush and class sponsorships",
+      "Stock transfers"
+     ]
+    },
+    {
+     "type": "text",
+     "col": 2,
+     "text": "Contact the office: 914-948-3095"
+    }
+   ]
+  },
+  {
+   "id": "sponsor",
+   "kicker": "Business Sponsor of the Week",
+   "title": "Thank You, Rose Cleaners!",
+   "columns": 1,
+   "seconds": 12,
+   "image": {
+    "src": "https://files.constantcontact.com/316f3b7d301/de061314-aebc-4181-919e-2bc07ad2b6fe.jpg?rdr=true",
+    "alt": "Rose Cleaners ad",
+    "layout": "full"
+   },
+   "blocks": [
+    {
+     "type": "text",
+     "text": "We are grateful for the support of our HIWP business sponsors. Please patronize them!"
+    }
+   ]
+  }
+ ]
+}</script>
+
+<script>
+(function () {
+  "use strict";
+  var DATA = JSON.parse(document.getElementById("data").textContent);
+  var meta = DATA.meta || {};
+  var T = Object.assign({ base_seconds: 4.8, seconds_per_word: 0.32, min_seconds: 8, max_seconds: 32,
+                          refresh_minutes: 10 }, meta.timing || {});
+  var params = new URLSearchParams(window.__TV_PARAMS || location.search);
+  var STATIC = params.has("slide");           // ?slide=N shows one slide, frozen (for screenshots)
+  var SPEED = parseFloat(params.get("speed") || "1"); // ?speed=2 previews 2x faster; also set by the preview controls
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function paras(t) { if (!t) return ""; return [].concat(t).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join(""); }
+
+  // ---- block renderers ----
+  var R = {
+    schedule: function (b) {
+      var rows = (b.rows || []).map(function (r) {
+        var cls = r.highlight ? " hl" : "";
+        return '<div class="t' + cls + '">' + esc(r.time) + '</div><div class="l' + cls + '">' + esc(r.label) +
+               (r.note ? ' <span class="n">· ' + esc(r.note) + "</span>" : "") + "</div>";
+      }).join("");
+      return '<div class="block">' + (b.heading ? '<div class="block-h">' + esc(b.heading) + "</div>" : "") +
+             '<div class="sched">' + rows + "</div></div>";
+    },
+    event: function (b) {
+      return '<div class="event">' + (b.when ? '<div class="when">' + esc(b.when) + "</div>" : "") +
+             '<div class="title">' + esc(b.title) + "</div>" +
+             (b.where ? '<div class="where">' + esc(b.where) + "</div>" : "") + paras(b.text) +
+             (b.cost ? '<div class="cost">' + esc(b.cost) + "</div>" : "") + "</div>";
+    },
+    text: function (b) {
+      return '<div class="block text">' + (b.heading ? '<div class="block-h">' + esc(b.heading) + "</div>" : "") + paras(b.text) + "</div>";
+    },
+    list: function (b) {
+      return '<div class="block list">' + (b.heading ? '<div class="block-h">' + esc(b.heading) + "</div>" : "") +
+             "<ul>" + (b.items || []).map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul></div>";
+    }
+  };
+
+  function renderSlide(s) {
+    var cols = s.columns === 2 ? 2 : 1;
+    var buckets = cols === 2 ? [[], []] : [[]];
+    (s.blocks || []).forEach(function (b) {
+      var fn = R[b.type] || R.text;
+      buckets[cols === 2 ? (b.col === 2 ? 1 : 0) : 0].push(fn(b));
+    });
+    var el = document.createElement("section");
+    var img = s.image && LOADED[s.image.src];   // only use graphics that actually loaded
+    el.className = "slide" + (img ? " has-img" + (s.image.layout === "full" ? " img-full" : "") : "");
+    el.innerHTML = '<div class="main">' + (s.kicker ? '<div class="kicker">' + esc(s.kicker) + "</div>" : "") +
+      "<h1>" + esc(s.title) + "</h1>" +
+      '<div class="body cols-' + cols + '">' + buckets.map(function (c) { return '<div class="col">' + c.join("") + "</div>"; }).join("") + "</div></div>";
+    if (img) {
+      var media = document.createElement("div");
+      media.className = "media";
+      var im = document.createElement("img");
+      im.src = s.image.src; im.alt = s.image.alt || "";
+      media.appendChild(im); el.appendChild(media);
+    }
+    return el;
+  }
+
+  // Low-resolution graphics are never blown up past 1.6x their real size.
+  function capImage(el) {
+    var im = el.querySelector(".media img"); if (!im) return;
+    var maxH = LOADED[im.getAttribute("src")].naturalHeight * 1.6 / (window.devicePixelRatio || 1);
+    if (im.clientHeight > maxH) im.style.height = Math.round(maxH) + "px";
+  }
+
+  // Load every graphic first (8 s limit). A graphic that fails - no internet,
+  // removed by Constant Contact - is simply dropped and its slide shows text only.
+  var LOADED = {};
+  function preload(srcs) {
+    return Promise.all(srcs.map(function (src) {
+      return new Promise(function (done) {
+        var im = new Image(), t = setTimeout(function () { done(); }, 8000);
+        im.onload = function () { clearTimeout(t); LOADED[src] = im; done(); };
+        im.onerror = function () { clearTimeout(t); done(); };
+        im.src = src;
+      });
+    }));
+  }
+
+  // Size a slide's text to its content:
+  //  - too full  -> shrink until it fits (never below 62%)
+  //  - roomy     -> grow, up to MAX_GROW, while the content still leaves
+  //                 ~12% of the space free, so it never looks crammed.
+  // Titles grow only a little (see h1 CSS) so big text stays in proportion.
+  var MAX_GROW = 1.4, ROOM = 0.88;
+  function fit(el) {
+    var body = el.querySelector(".body"), cols = el.querySelectorAll(".col"), fs = 1;
+    function set(v) { fs = Math.round(v * 100) / 100; el.style.setProperty("--fs", fs); }
+    function over() { return el.scrollHeight > el.clientHeight + 1 || body.scrollHeight > body.clientHeight + 1; }
+    function used() {  // tallest column as a share of the space available to it
+      var h = 0; for (var c = 0; c < cols.length; c++) h = Math.max(h, cols[c].scrollHeight);
+      return h / Math.max(1, body.clientHeight);
+    }
+    set(1);
+    if (el.classList.contains("img-full")) { el.dataset.fs = 1; el.dataset.overflow = "0"; return; }
+    if (over()) {
+      while (over() && fs > 0.62) set(fs - 0.03);
+    } else {
+      while (fs < MAX_GROW) {
+        var prev = fs; set(Math.min(MAX_GROW, fs + 0.03));
+        if (over() || used() > ROOM) { set(prev); break; }
+      }
+    }
+    el.dataset.fs = fs;
+    el.dataset.overflow = over() ? "1" : "0";
+  }
+
+  function words(el) { return (el.innerText || el.textContent).trim().split(/\s+/).filter(Boolean).length; }
+  function dwell(s, el) {
+    if (s.seconds) return s.seconds;
+    var w = words(el);
+    return Math.max(T.min_seconds, Math.min(T.max_seconds, Math.round(T.base_seconds + w * T.seconds_per_word)));
+  }
+
+  // ---- header / footer ----
+  function drawHeader() {
+    var logo = meta.logo && LOADED[meta.logo];
+    document.getElementById("org").innerHTML =
+      (logo ? '<span class="logo"><img src="' + esc(meta.logo) + '" alt=""></span>'
+            : "<b>" + esc(meta.org || "Hebrew Institute of White Plains") + "</b>") +
+      (meta.week_label ? "<span>" + esc(meta.week_label) + "</span>" : "");
+  }
+  var bar = document.getElementById("bar");
+  bar.innerHTML = (meta.always || []).map(function (a) {
+    return '<div class="item"><span class="k">' + esc(a.label) + '</span><span class="v">' + esc(a.value) + "</span></div>";
+  }).join("") + '<div class="spacer"></div><div class="pager" id="pager"></div>';
+
+  function tick() {
+    var d = new Date();
+    document.getElementById("clock").innerHTML =
+      d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) +
+      "<b>" + d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) + "</b>";
+  }
+  tick(); setInterval(tick, 15000);
+
+  // ---- build slides (after graphics have loaded or failed) ----
+  var stage = document.getElementById("stage"), slides = [];
+  var srcs = (DATA.slides || []).filter(function (s) { return s.image && s.image.src; })
+                                .map(function (s) { return s.image.src; });
+  if (meta.logo) srcs.push(meta.logo);
+  drawHeader();
+  preload(srcs).then(start);
+
+  function start() {
+  drawHeader();
+  slides = (DATA.slides || []).map(function (s) {
+    // Slides sit invisible (opacity 0) but fully laid out, so fit() and the
+    // word count both work before the slide is shown.
+    var el = renderSlide(s);
+    stage.appendChild(el); capImage(el); fit(el);
+    return { s: s, el: el, secs: dwell(s, el) };
+  });
+  window.__report = slides.map(function (x, i) {   // used by check_render.py
+    return { n: i + 1, id: x.s.id, title: x.s.title, words: words(x.el), seconds: x.secs,
+             fit_scale: parseFloat(x.el.dataset.fs), overflow: x.el.dataset.overflow === "1",
+             image: x.s.image ? (x.el.classList.contains("has-img") ? "shown" : "failed to load") : "" };
+  });
+  show(STATIC ? (parseInt(params.get("slide"), 10) - 1 || 0) : 0);
+  }
+
+  var i = 0, timer = null, loadedAt = Date.now(), paused = false;
+  var prog = document.getElementById("prog"), pager = document.getElementById("pager");
+  var upnext = document.getElementById("upnext");
+
+  function show(n) {
+    slides.forEach(function (x) { x.el.classList.remove("on"); });
+    i = (n + slides.length) % slides.length;
+    var cur = slides[i];
+    cur.el.classList.add("on");
+    pager.textContent = (i + 1) + " / " + slides.length;
+    var nx = slides[(i + 1) % slides.length].s;   // "Up next" shows the next slide's topic
+    upnext.innerHTML = '<span class="k">Up next</span><span class="v">' + esc(nx.short_title || nx.title) + "</span>";
+    run();
+  }
+  // (Re)start the current slide's timer and progress bar at the current speed.
+  function run() {
+    clearTimeout(timer);
+    prog.style.transition = "none"; prog.style.width = "0";
+    if (STATIC) { prog.style.width = "100%"; return; }
+    if (paused) return;
+    var ms = slides[i].secs * 1000 / SPEED;
+    void prog.offsetWidth;
+    prog.style.transition = "width " + ms + "ms linear"; prog.style.width = "100%";
+    timer = setTimeout(next, ms);
+  }
+  function next() {
+    // At the end of each loop, pick up a newly published version (if online).
+    if (i === slides.length - 1 && Date.now() - loadedAt > T.refresh_minutes * 60000) {
+      fetch(location.pathname + "?check=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (r.ok) location.reload(); else show(i + 1); })
+        .catch(function () { show(i + 1); });
+      return;
+    }
+    show(i + 1);
+  }
+
+  // ---- preview controls (for checking the deck on a computer or phone) ----
+  var STEPS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 5];
+  var ctl = document.getElementById("ctl"), speedLbl = document.getElementById("speed"), playBtn = document.getElementById("b-play");
+  function label() {
+    var s = slides[i] ? Math.round(slides[i].secs / SPEED) : 0;
+    speedLbl.innerHTML = "Speed <b>" + SPEED + "&times;</b>" + (slides[i] ? " &middot; " + s + "s" : "");
+    playBtn.innerHTML = paused ? "&#9654; Play" : "&#10073;&#10073; Pause";
+  }
+  function setSpeed(dir) {
+    var k = 0; while (k < STEPS.length - 1 && STEPS[k] < SPEED) k++;   // nearest step at or above
+    if (STEPS[k] !== SPEED && dir < 0) k++;
+    k = Math.max(0, Math.min(STEPS.length - 1, k + dir));
+    SPEED = STEPS[k]; run(); label();
+  }
+  function go(d) { show(i + d); label(); }
+  function togglePause() { paused = !paused; run(); label(); }
+  document.getElementById("b-prev").onclick = function () { go(-1); };
+  document.getElementById("b-next").onclick = function () { go(1); };
+  document.getElementById("b-slow").onclick = function () { setSpeed(-1); };
+  document.getElementById("b-fast").onclick = function () { setSpeed(1); };
+  playBtn.onclick = togglePause;
+
+  var hideT = null;
+  function reveal() {
+    if (!slides.length) return;
+    document.body.classList.add("ctl-on"); label();
+    clearTimeout(hideT);
+    hideT = setTimeout(function () { if (!ctl.matches(":hover")) document.body.classList.remove("ctl-on"); else reveal(); }, 4000);
+  }
+  // Only a pointer or touch reveals the controls, so the TV (remote only) never shows them.
+  document.addEventListener("mousemove", reveal);
+  document.addEventListener("touchstart", reveal, { passive: true });
+  document.addEventListener("click", reveal);
+
+  // Keyboard / Fire TV remote: arrows step through slides; space pauses; +/- change speed.
+  document.addEventListener("keydown", function (e) {
+    if (!slides.length) return;
+    if (e.key === "ArrowRight") go(1);
+    else if (e.key === "ArrowLeft") go(-1);
+    else if (e.key === " " && document.body.classList.contains("ctl-on")) { e.preventDefault(); togglePause(); }
+    else if (e.key === "+" || e.key === "=") setSpeed(1);
+    else if (e.key === "-" || e.key === "_") setSpeed(-1);
+  });
+
+})();
+</script>
+</body>
+</html>
