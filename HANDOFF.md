@@ -41,9 +41,7 @@ Part 1 is a one-time setup for a person. Part 2 is the weekly runbook for the ag
 
 1. Create a GitHub repository, for example `hiwp-lobby-tv`. Put every file from this kit in it.
 2. In the repository, go to **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. After a minute, the page is live at `https://<github-user>.github.io/hiwp-lobby-tv/`. This is the **TV URL**. Write it down.
-   *Optional, recommended:* give it a shul address such as `tv.hiwp.org`. At the hiwp.org domain registrar, add a DNS record `CNAME  tv  →  <github-user>.github.io`. Then in **Settings → Pages → Custom domain**, enter `tv.hiwp.org` and tick **Enforce HTTPS** once it's offered. This only adds a new subdomain; the main hiwp.org website (ShulCloud) is not touched.
-   *Why not a page on hiwp.org itself?* The main site runs on ShulCloud, which builds pages inside its own template and has no way for an agent to upload a file automatically. A separate subdomain keeps the TV page standalone, and the agent can update it with a simple `git push`.
+3. After a minute, the page is live. **The TV URL is `https://hebrewinstitute.github.io/hiwp-lobby-tv/`** (repository: `hebrewinstitute/hiwp-lobby-tv`). This is already set up; no custom domain is used.
 4. Give the agent push access to this repository, through a GitHub connector or a token with `contents: write` on this repository only.
 
 > **Privacy:** Anyone who has the URL can read the page. The page includes Member News (names, refuah shelemah lists). The Pages URL isn't listed anywhere, but it isn't private. If the shul wants it private, a paid GitHub plan or another host with access control is needed. The Fire Stick must still be able to open the URL without logging in.
@@ -82,7 +80,7 @@ Work in a clone of the repository. Requires Python 3.10+ and Playwright (`pip in
 5. **Check:** `python check_render.py`. Then **look at every screenshot** in `shots/`. The script fails if a slide overflows or its text had to shrink below 80%. In that case, split the slide or cut words. Also check by eye that no row wraps badly and that the gold bar is correct.
 6. **Proofread against the email.** Check every time, date, price and name one more time. A wrong Havdalah or candle-lighting time is the worst possible mistake.
 7. **Publish:** commit `slides.json` and `index.html`. Use the commit message `Week of <parsha>: <date of email>`. Push to `main`. GitHub Pages updates within a few minutes, and the TV picks up the change at the end of its next loop.
-8. **Confirm:** fetch the TV URL and check that it contains this week's parsha name.
+8. **Confirm:** a minute or two after pushing, fetch `https://hebrewinstitute.github.io/hiwp-lobby-tv/slides.json` and check that `meta.source_email` names this week's email.
 9. **Report** to the human contact in a few lines: which parsha, how many slides, how long one loop takes, what you left out and why, and anything unclear.
 
 Don't commit `shots/`; add it to `.gitignore`.
