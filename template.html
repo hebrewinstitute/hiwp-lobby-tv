@@ -313,6 +313,14 @@
   bar.innerHTML = (meta.always || []).map(function (a) {
     return '<div class="item"><span class="k">' + esc(a.label) + '</span><span class="v">' + esc(a.value) + "</span></div>";
   }).join("") + '<div class="spacer"></div><div class="pager" id="pager"></div>';
+  // If the gold bar's items don't fit on one line (e.g. 4 times on a holiday week), shrink its text to fit.
+  function fitBar() {
+    var pg = document.getElementById("pager");
+    if (!pg.textContent) pg.textContent = "88 / 88";   // reserve room for the page counter
+    var fs = 3; bar.style.fontSize = fs + "vh";
+    while (bar.scrollWidth > bar.clientWidth + 1 && fs > 1.9) { fs = Math.round((fs - 0.1) * 10) / 10; bar.style.fontSize = fs + "vh"; }
+  }
+  fitBar(); window.addEventListener("resize", fitBar);
 
   function tick() {
     var d = new Date();
