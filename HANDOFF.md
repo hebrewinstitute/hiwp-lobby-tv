@@ -1,8 +1,84 @@
-# HIWP Lobby TV: Weekly Announcements Agent
+# HIWP Lobby TV: Weekly Announcements
 
-This document hands off a weekly job. Each week, an agent takes the Hebrew Institute of White Plains (HIWP) weekly announcements email, turns it into a set of TV "pages," and publishes them. The lobby TV (an Amazon Fire TV Stick) then shows them on a loop.
+Every week, an AI assistant takes the HIWP weekly announcements email and turns it into a slideshow for the lobby TV. The TV (an Amazon Fire TV Stick) always shows this web page:
 
-Part 1 is a one-time setup for a person. Part 2 is the weekly runbook for the agent. Part 3 lists the editorial rules the agent must follow.
+**https://hebrewinstitute.github.io/hiwp-lobby-tv/**
+
+The page lives in the GitHub repository **hebrewinstitute/hiwp-lobby-tv** (https://github.com/hebrewinstitute/hiwp-lobby-tv). When the assistant saves ("pushes") a new version there, the TV picks it up within about 10–20 minutes. Nobody has to touch the TV.
+
+**Who reads what:**
+- **Office staff:** read "Start here" below. It's a one-time setup, about 15 minutes, and then a 2-minute weekly routine.
+- **The AI assistant:** follows Part 2 (weekly steps) and Part 3 (editing rules). It doesn't need anyone to explain them.
+
+---
+
+## Start here: office staff setup (one time)
+
+This assumes you use **Claude** (claude.ai or the Claude app). Notes for other AI tools are at the end of this section.
+
+### A. Things already done (no action needed)
+- The GitHub repository and web page are set up and working.
+- The **Claude GitHub App** is installed on the **hebrewinstitute** GitHub account, with access to `hiwp-lobby-tv`.
+- The lobby Fire Stick points to the web address above.
+
+### B. Connect your Claude to the HIWP GitHub repository
+
+1. **Get into GitHub.** Choose one:
+   - **Simplest: use the shul's GitHub account.** Sign in at https://github.com as **hebrewinstitute**. Ask whoever set this up for the password.
+   - **Or use your own GitHub account** (free at https://github.com/signup). Then someone signed in as **hebrewinstitute** opens https://github.com/hebrewinstitute/hiwp-lobby-tv/settings/access, clicks **Add people**, and adds you. You'll get an email invitation; accept it.
+2. **Link GitHub to Claude.** In Claude, go to **Settings → Connectors** (https://claude.ai/customize/connectors). Find **GitHub**, click **Connect**, sign in with the GitHub account from step 1, and click **Authorize**.
+3. **Test it.** Start a new Claude chat and type:
+   > Connect to the GitHub repository hebrewinstitute/hiwp-lobby-tv with push access and tell me what files are in it.
+
+   Claude should list files such as `HANDOFF.md`, `slides.json` and `index.html`.
+4. **If Claude says it can read the repository but can't push** (write to it), the Claude GitHub App doesn't cover it. Someone signed in as **hebrewinstitute** opens https://github.com/apps/claude/installations/select_target, chooses **hebrewinstitute**, and makes sure `hiwp-lobby-tv` is selected (**Only select repositories → hiwp-lobby-tv**, or All repositories). Then try step 3 again.
+
+### C. Connect your Claude to the email
+
+The weekly email comes from **office@hiwp.ccsend.com** (Constant Contact), with a subject like "HIWP Weekly Announcements for Dec 3 2026".
+
+1. Make sure your own mailbox **receives** this email. If it doesn't, subscribe on the shul's mailing list, or have someone who gets it forward it to you each week.
+2. In Claude, go to **Settings → Connectors** and connect **Gmail** (or **Microsoft 365 / Outlook** if that's what your office uses). Sign in with the mailbox that gets the email, and allow access.
+3. **Test it.** In a Claude chat, type:
+   > Find the most recent email from office@hiwp.ccsend.com with "Weekly Announcements" in the subject.
+
+### D. Optional: let Claude see the email's pictures
+
+Claude picks which flyers and photos go on the TV. Its own workspace usually can't open Constant Contact's images, so it chooses by where each image sits in the email. To let it actually look at them, install **Claude in Chrome** (the Claude browser extension) on your computer's Chrome. Keep that Chrome window open, not minimized, while Claude works.
+
+---
+
+## The weekly routine (office staff, about 2 minutes)
+
+**Every Thursday afternoon,** after the announcements email arrives (usually around noon), start a new Claude chat and paste:
+
+> Please update the HIWP lobby TV. Connect to the GitHub repository hebrewinstitute/hiwp-lobby-tv with push access, read HANDOFF.md there, and follow Part 2 and Part 3 exactly, using this week's "HIWP Weekly Announcements" email. Push the new page, confirm it's live, and give me a short report.
+
+Then:
+1. **Read Claude's report.** It lists what's on the slides, what it left out, and anything unclear.
+2. **Check the TV page** about 20 minutes later. Open https://hebrewinstitute.github.io/hiwp-lobby-tv/ on your computer or phone and make sure it shows this week's parsha.
+   - Move the mouse or tap the screen to show **Prev / Next / Pause / Faster / Slower**, so you can look through every slide quickly.
+3. **Double-check the gold bar:** candle lighting and Havdalah times must match the email exactly.
+4. **To fix something,** tell Claude in the same chat, for example "Havdalah is 5:13, not 5:12," or "Remove the book group slide." Ask it to rebuild and push again.
+
+**Want it to run on its own?** In Claude, you can ask: "Make this a scheduled task every Thursday at 3:00 pm," using the same request text. You still check the result each week.
+
+**If the email doesn't come** by Friday morning, the TV keeps showing last week's slides. Claude won't make up times. Forward the email to yourself once it arrives and run the routine.
+
+### Using a different AI tool (not Claude)
+The assistant needs to: read the email, run Python, and push to the GitHub repository. For tools that can't link GitHub directly, create a token while signed in as **hebrewinstitute**: **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**. Choose **Only select repositories → hiwp-lobby-tv**, set **Repository permissions → Contents → Read and write**, and give it an expiration date. Treat the token like a password: never paste it into email or a document.
+
+### The Fire TV Stick (only if it needs setting up again)
+
+Do these steps on the Fire Stick with its remote:
+
+1. **Keep it awake.** Go to **Settings → Display & Sounds → Screensaver → Start Time → Never**. Then go to **Settings → Preferences → Data Usage Monitoring** and turn **Still Watching** **Off**. On some models a 20-minute sleep timer stays on anyway. If the TV still goes to sleep, turn it off over ADB from a computer on the same Wi-Fi: `adb shell settings put secure sleep_timeout 0`.
+2. **Install a browser to display the page.** Choose one:
+   - **Simplest: Amazon Silk Browser** (from the Appstore). Open the TV URL, bookmark it, and make it full-screen. Its weakness: after a power outage, someone has to reopen it.
+   - **Recommended: Fully Kiosk Browser.** It's made for signage. It can open on startup, show full-screen, and reload. For Fire OS it comes as an APK file, not from the Appstore. To install it, get the **Downloader** app from the Appstore, then enter the APK link from fully-kiosk.com. Set **Start URL** to the TV URL and turn on **Start on boot**. On newer sticks (Fire OS 8), start-on-boot needs a one-time ADB permission step; Fully Kiosk documents it at fully-kiosk.com/docs/en/faq/fire. Some kiosk features need a paid "PLUS" license.
+3. Leave the TV on the page. The left and right arrows on the remote step through the slides by hand.
+
+> **Privacy:** Anyone with the web address can read the page, including Member News. The address isn't listed anywhere, and the page asks search engines not to list it, but it isn't private.
 
 ---
 
@@ -26,7 +102,7 @@ Part 1 is a one-time setup for a person. Part 2 is the weekly runbook for the ag
 
 | File | Purpose | Who edits it |
 |---|---|---|
-| `slides.json` | This week's content (example: the Nov 19, 2026 email) | Agent, every week |
+| `slides.json` | This week's content | Agent, every week |
 | `template.html` | Look and behavior of the TV page | Nobody (only for redesigns) |
 | `build.py` | Checks `slides.json` and builds `index.html` | Nobody |
 | `check_render.py` | Takes 1920×1080 screenshots of every slide and reports fit and timing | Nobody |
@@ -35,40 +111,9 @@ Part 1 is a one-time setup for a person. Part 2 is the weekly runbook for the ag
 
 ---
 
-## Part 1: One-time setup (a person does this once)
-
-### 1a. Hosting: GitHub Pages (free)
-
-1. Create a GitHub repository, for example `hiwp-lobby-tv`. Put every file from this kit in it.
-2. In the repository, go to **Settings → Pages → Build and deployment**. Choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. After a minute, the page is live. **The TV URL is `https://hebrewinstitute.github.io/hiwp-lobby-tv/`** (repository: `hebrewinstitute/hiwp-lobby-tv`). This is already set up; no custom domain is used.
-4. Give the agent push access to this repository, through a GitHub connector or a token with `contents: write` on this repository only.
-
-> **Privacy:** Anyone who has the URL can read the page. The page includes Member News (names, refuah shelemah lists). The Pages URL isn't listed anywhere, but it isn't private. If the shul wants it private, a paid GitHub plan or another host with access control is needed. The Fire Stick must still be able to open the URL without logging in.
-
-### 1b. The Fire TV Stick
-
-Do these steps on the Fire Stick with its remote:
-
-1. **Keep it awake.** Go to **Settings → Display & Sounds → Screensaver → Start Time → Never**. Then go to **Settings → Preferences → Data Usage Monitoring** and turn **Still Watching** **Off**. On some models a 20-minute sleep timer stays on anyway. If the TV still goes to sleep, turn it off over ADB from a computer on the same Wi-Fi: `adb shell settings put secure sleep_timeout 0`.
-2. **Install a browser to display the page.** Choose one:
-   - **Simplest: Amazon Silk Browser** (from the Appstore). Open the TV URL, bookmark it, and make it full-screen. Its weakness: after a power outage, someone has to reopen it.
-   - **Recommended: Fully Kiosk Browser.** It's made for signage. It can open on startup, show full-screen, and reload. For Fire OS it comes as an APK file, not from the Appstore. To install it, get the **Downloader** app from the Appstore, then enter the APK link from fully-kiosk.com. Set **Start URL** to the TV URL and turn on **Start on boot**. On newer sticks (Fire OS 8), start-on-boot needs a one-time ADB permission step; Fully Kiosk documents it at fully-kiosk.com/docs/en/faq/fire. Some kiosk features need a paid "PLUS" license.
-3. Leave the TV on the page. The left and right arrows on the remote step through the slides by hand.
-
-### 1c. Give the agent the email
-
-The agent needs read access to a Gmail inbox that gets **office@hiwp.ccsend.com**. Either connect the agent's Gmail tool to an account that is subscribed, or set up a Gmail filter there that forwards those emails to the agent operator's inbox.
-
-### 1d. Schedule
-
-The email usually arrives **Thursday around noon Eastern**. Schedule the agent for **Thursday 3:00 pm**. Add a **Friday 10:00 am** backup run that only does something if Thursday's run didn't publish.
-
----
-
 ## Part 2: Weekly runbook (the agent does this)
 
-Work in a clone of the repository. Requires Python 3.10+ and Playwright (`pip install playwright && python -m playwright install chromium`).
+Work in a clone of `hebrewinstitute/hiwp-lobby-tv` (push to `main`). The email may come through a Gmail or an Outlook connector; use whichever is connected. Requires Python 3.10+ and Playwright (`pip install playwright && python -m playwright install chromium`).
 
 1. **Find the email.** Gmail search: `from:office@hiwp.ccsend.com subject:"Weekly Announcements" newer_than:8d`
    - Use the newest match. Its subject looks like "HIWP Weekly Announcements for November 19 2026".
